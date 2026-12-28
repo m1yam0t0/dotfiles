@@ -26,10 +26,29 @@ let
       runHook postInstall
     '';
   };
+
+  # gitstatus's libgit2 fork fails to build with clang 23 on Darwin because of an
+  # incompatible pointer type, so build it with clang 21.
+  # The stdenv must be set on libgit2: the fork's own `override` ignores it.
+  # Remove this override once nixpkgs builds gitstatus on Darwin again.
+  romkatv_libgit2 = pkgs.gitstatus.romkatv_libgit2.override {
+    libgit2 = pkgs.libgit2.override { stdenv = pkgs.llvmPackages_21.stdenv; };
+  };
+  gitstatus = pkgs.gitstatus.overrideAttrs {
+    buildInputs = [
+      romkatv_libgit2
+      pkgs.zlib
+    ];
+  };
+  zsh-powerlevel10k =
+    if pkgs.stdenv.hostPlatform.isDarwin then
+      pkgs.zsh-powerlevel10k.override { inherit gitstatus; }
+    else
+      pkgs.zsh-powerlevel10k;
 in
 {
   home.packages = with pkgs; [
-    zsh-powerlevel10k
+    zsh-powerlevel10k # overridden above (let bindings take precedence over `with pkgs`)
     zsh-syntax-highlighting
     zsh-autosuggestions
     zsh-bench
