@@ -22,6 +22,7 @@ in
     fzf
     git # overridden above (let bindings take precedence over `with pkgs`)
     ghq
+    ghtkn
     jnv
     jq
     mise
