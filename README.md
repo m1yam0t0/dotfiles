@@ -96,8 +96,19 @@ version does not uninstall them. On each existing machine:
 
 ### Windows
 
-scoop installs git and the 1Password CLI, and winget installs apps. mise is installed
+winget installs git, the 1Password CLI, and apps. mise is installed
 in `~/.local/bin` as on macOS and Linux, and other CLI tools use the same versions in `conf.d/common.toml` as macOS and Linux.
+
+For `sudo`, turn on [Sudo for Windows](https://learn.microsoft.com/windows/sudo/) in
+System > Advanced. It needs Windows 11 24H2 or later.
+
+Earlier versions used scoop. On an existing machine, run `chezmoi init --apply`, open
+a new terminal, and check that `git`, `op`, and the mise tools work. Then uninstall
+the old copies. Check `scoop list` first if you installed other packages with scoop:
+
+```pwsh
+scoop uninstall 1password-cli chezmoi delta fd gh mingit neovim ripgrep sudo
+```
 
 ```pwsh
 Set-ExecutionPolicy RemoteSigned -Scope CurrentUser

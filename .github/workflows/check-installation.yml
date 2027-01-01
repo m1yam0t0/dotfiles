@@ -104,6 +104,11 @@ jobs:
           # Use PATH as a new terminal would.
           $env:Path = ($userPath -join ';') + ';' + [Environment]::GetEnvironmentVariable('Path', 'Machine')
           Set-Location $HOME
+          # .chezmoi.toml.tmpl uses this path on private machines.
+          $op = Join-Path $env:LOCALAPPDATA 'Microsoft\WinGet\Packages\AgileBits.1Password.CLI_Microsoft.Winget.Source_8wekyb3d8bbwe\op.exe'
+          & $op --version
+          if (Get-Command scoop -ErrorAction SilentlyContinue) { throw 'scoop is installed.' }
+          git --version
           $mise = (Get-Command mise).Source
           if ($mise -ne (Join-Path $HOME '.local\bin\mise.exe')) { throw "mise is $mise" }
           mise ls --current

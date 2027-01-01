@@ -1,7 +1,7 @@
 # CLI tools for every machine. Versions are updated by Renovate.
 # Put tools that are only needed on one machine in ~/.config/mise/config.local.toml.
 [tools]
-# Windows gets it from scoop, because secrets are read before mise installs tools.
+# Windows gets it from winget, because secrets are read before mise installs tools.
 "aqua:1password/cli" = { version = "2.41.1", os = ["linux", "macos"] }
 "aqua:neovim/neovim" = "0.13.0"
 bat = "0.27.0"
