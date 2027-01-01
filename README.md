@@ -66,7 +66,7 @@ Subsequent updates can use `chezmoi apply` normally.
 | CLI tools | `home/dot_config/mise/conf.d/common.toml` |
 | CLI tools for private machines | `home/dot_config/mise/conf.d/private.toml` |
 | macOS preferences | `home/dot_config/mise/conf.d/macos.toml` |
-| macOS apps, git, and zsh | `home/dot_config/homebrew/Brewfile.tmpl` |
+| macOS apps, git, zsh, and colima | `home/dot_config/homebrew/Brewfile.tmpl` |
 | zsh plugins | `home/.chezmoiexternal.toml.tmpl` |
 | GitHub CLI extensions | `home/dot_config/gh/extension-list` |
 

@@ -1,6 +1,8 @@
 # Homebrew packages, applied by .chezmoiscripts/macos/install-homebrew-packages.sh.
-# Only for apps and for tools that mise cannot install. Homebrew cannot pin versions,
-# so CLI tools belong in ~/.config/mise/conf.d/common.toml.
+# Only for apps, tools that mise cannot install, and tools that need no fixed version.
+# Other CLI tools belong in ~/.config/mise/conf.d/common.toml.
+brew "colima" # installs lima as a dependency
+brew "docker"
 brew "git"
 brew "zsh"
 {{- if not .headless }}

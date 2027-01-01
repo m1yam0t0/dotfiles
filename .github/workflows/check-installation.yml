@@ -56,13 +56,9 @@ jobs:
             "${command}" --version
           done
           if [ "${RUNNER_OS}" = macOS ]; then
-            for command in colima docker eza limactl; do
-              test -x "${HOME}/.local/share/mise/shims/${command}"
-            done
+            test -x "${HOME}/.local/share/mise/shims/eza"
             colima version
             docker --version
-            # Lima needs the files next to its binary, such as guest agents.
-            limactl info | jq -e '(.templates | length > 0) and (.guestAgents | length > 0)'
           fi
           test -x "$(command -v zsh-bench)"
           test ! -e "${HOME}/.local/bin/op"
