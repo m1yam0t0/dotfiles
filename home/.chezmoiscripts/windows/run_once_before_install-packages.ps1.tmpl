@@ -23,15 +23,12 @@ if (Get-Command scoop -ErrorAction SilentlyContinue) {
 }
 
 # Install Package via scoop
+# CLI tools belong in ~/.config/mise/conf.d/common.toml unless mise cannot install
+# them. 1password-cli is here because secrets are read before mise installs tools.
 $scoopPackages =@(
     '1password-cli',
-    'chezmoi',
-    'delta',
-    'fd',
-    'gh',
     'mingit',
-    'neovim',
-    'ripgrep',
+    'mise',
     'sudo'
 )
 

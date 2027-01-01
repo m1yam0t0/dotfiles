@@ -28,6 +28,32 @@
         "https://github\\.com/(?<depName>[^/]+/[^/]+)/archive/refs/tags/(?<currentValue>[^\"]+)\\.tar\\.gz"
       ],
       "datasourceTemplate": "github-tags"
+    },
+    {
+      "customType": "regex",
+      "description": "The mise manager does not support this plugin",
+      "managerFilePatterns": [
+        "/^home/dot_config/mise/.+\\.toml$/"
+      ],
+      "matchStrings": [
+        "\"vfox:jdx/vfox-eza\" = \\{ version = \"(?<currentValue>[^\"]+)\""
+      ],
+      "depNameTemplate": "eza-community/eza",
+      "datasourceTemplate": "github-releases",
+      "extractVersionTemplate": "^v(?<version>.+)$"
+    },
+    {
+      "customType": "regex",
+      "description": "The mise manager does not support aqua packages of the http type",
+      "managerFilePatterns": [
+        "/^home/dot_config/mise/.+\\.toml$/"
+      ],
+      "matchStrings": [
+        "docker-cli = \\{ version = \"(?<currentValue>[^\"]+)\""
+      ],
+      "depNameTemplate": "docker/cli",
+      "datasourceTemplate": "github-tags",
+      "extractVersionTemplate": "^v(?<version>.+)$"
     }
   ]
 }
