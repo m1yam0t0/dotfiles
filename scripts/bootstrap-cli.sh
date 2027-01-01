@@ -61,17 +61,21 @@ record_bootstrap_binary() {
 }
 
 # mise is permanent, unlike op and gh, which mise replaces later. Update it with
-# `mise self-update`; this version is only used for the first installation.
+# `mise self-update`; the version in mise-checksums.txt is only used for the first
+# installation. Windows installs the same version with install-mise-tools.ps1.
 install_mise() {
 	if [ -x "${bootstrap_bin}/mise" ]; then return; fi
-	local version=2026.12.23 checksum platform
+	local platform checksum asset version
 	case "${os}_${arch}" in
-	linux_amd64) platform=linux-x64 checksum=de056bf64d652e1c35b1454f1ac17f4eea1ca03338aa05ec25aaba031509291b ;;
-	linux_arm64) platform=linux-arm64 checksum=48eadba755372e3598eda52a8069df946ac03ff7a443d2129690948baff5d197 ;;
-	darwin_amd64) platform=macos-x64 checksum=20793c039ea14de7db75f6c54431d35f3ca742268e86133d9816e1b597459969 ;;
-	darwin_arm64) platform=macos-arm64 checksum=144b5238e8a40674f4044ee95d4587fbb35f4b551c11f7656b7cd29071803ac3 ;;
+	linux_amd64) platform=linux-x64 ;;
+	linux_arm64) platform=linux-arm64 ;;
+	darwin_amd64) platform=macos-x64 ;;
+	darwin_arm64) platform=macos-arm64 ;;
 	esac
-	curl -fsSL "https://github.com/jdx/mise/releases/download/v${version}/mise-v${version}-${platform}" -o "${workdir}/mise"
+	read -r checksum asset < <(grep -E -- "-${platform}\$" "${bootstrap_script_dir}/mise-checksums.txt")
+	version="${asset#mise-v}"
+	version="${version%"-${platform}"}"
+	curl -fsSL "https://github.com/jdx/mise/releases/download/v${version}/${asset}" -o "${workdir}/mise"
 	verify_sha256 "${workdir}/mise" "${checksum}"
 	install -m 755 "${workdir}/mise" "${bootstrap_bin}/mise"
 }

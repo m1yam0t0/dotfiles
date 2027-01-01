@@ -43,7 +43,8 @@ removes only recorded bootstrap binaries whose checksums are unchanged. On
 failure, bootstrap files remain for retrying. Future secret reads use mise's `op`
 through a small wrapper in the dotfiles state directory, which remains after
 binary cleanup. mise itself stays in `~/.local/bin`; update it with
-`mise self-update`.
+`mise self-update`. Its first version comes from `scripts/mise-checksums.txt` on
+every OS.
 
 ZIP files are extracted with `unzip` or Python 3. On Ubuntu, the hook installs
 `unzip` with sudo if neither extractor is available. The hook and cleanup support
@@ -95,8 +96,8 @@ version does not uninstall them. On each existing machine:
 
 ### Windows
 
-scoop installs mise, git, and the 1Password CLI, and winget installs apps. Other CLI
-tools use the same versions in `conf.d/common.toml` as macOS and Linux.
+scoop installs git and the 1Password CLI, and winget installs apps. mise is installed
+in `~/.local/bin` as on macOS and Linux, and other CLI tools use the same versions in `conf.d/common.toml` as macOS and Linux.
 
 ```pwsh
 Set-ExecutionPolicy RemoteSigned -Scope CurrentUser
