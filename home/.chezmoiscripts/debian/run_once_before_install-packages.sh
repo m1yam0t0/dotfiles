@@ -15,5 +15,7 @@ sudo apt upgrade -y
 # install packages that still need OS-level setup on Debian/Ubuntu.
 sudo apt install -y \
 	ca-certificates \
+	curl \
+	git \
 	locales \
 	zsh

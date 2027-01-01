@@ -34,30 +34,44 @@ jobs:
       - name: Test package updates with a fresh PATH
         run: bash scripts/test-update-packages.sh
       - name: Apply checked-out dotfiles
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
         run: '"${HOME}/.local/bin/chezmoi" init --source "${GITHUB_WORKSPACE}" --apply'
       - name: Remove chezmoi binary
         run: rm -f "${HOME}/.local/bin/chezmoi"
-      - name: Verify Nix packages and zsh plugins
+      - name: Verify mise tools and zsh plugins
         run: |
-          source /nix/var/nix/profiles/default/etc/profile.d/nix-daemon.sh
-          export PATH="${HOME}/.nix-profile/bin:${PATH}"
+          export PATH="${HOME}/.local/share/mise/shims:${HOME}/.local/bin:${PATH}"
 
-          nix --version
-          home-manager generations
+          # Ignore a mise configuration in the working directory.
+          cd "${HOME}"
+          mise ls --current
+          test -z "$(mise ls --current --missing)"
 
-          for command in chezmoi git eza jq op; do
-            test -x "${HOME}/.nix-profile/bin/${command}"
+          for command in age bat chezmoi cilium delta fd flux fzf gh ghq ghtkn helm jnv jq kind \
+            kubeconform kubectl kubectl-krew kubent kustomize nvim op rg sops stern viddy yq; do
+            test -x "${HOME}/.local/share/mise/shims/${command}"
           done
-          git --version
-          op --version
+          for command in chezmoi eza gh git nvim op; do
+            "${command}" --version
+          done
+          test -x "$(command -v zsh-bench)"
+          test ! -e "${HOME}/.local/bin/op"
 
           zsh -f <<'EOF'
           set -e
+          export XDG_DATA_HOME="${HOME}/.local/share"
           source "${HOME}/.config/zsh/plugins.zsh"
           (( $+functions[p10k] ))
           (( $+functions[_zsh_highlight] ))
           (( $+functions[_zsh_autosuggest_start] ))
           EOF
+      - name: Verify Homebrew packages and macOS preferences
+        if: runner.os == 'macOS'
+        run: |
+          brew bundle check --verbose --file="${HOME}/.config/homebrew/Brewfile"
+          cd "${HOME}"
+          "${HOME}/.local/bin/mise" bootstrap macos defaults status --missing
   install-windows:
     runs-on: windows-latest
     steps:

@@ -1,8 +1,7 @@
 #!/usr/bin/env bash
 
 # install developer tool
-ret=$(xcode-select -p >/dev/null)
-if [[ $ret != 0 ]]; then
+if ! xcode-select -p >/dev/null 2>&1; then
 	echo "install developer tool"
 	xcode-select --install
 else
@@ -17,4 +16,4 @@ else
 	echo "homebrew is already installed."
 fi
 
-# Homebrew packages are managed by nix-darwin (~/.config/nix-darwin/homebrew.nix).
+# Homebrew packages are declared in ~/.config/homebrew/Brewfile.

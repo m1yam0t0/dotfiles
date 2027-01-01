@@ -6,8 +6,8 @@ if [[ -r "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh" ]]
 fi
 
 # activate mise
-# Use Home Manager's mise directly. aqua-proxy may shadow it in PATH and slows startup.
-eval "$(${HOME}/.nix-profile/bin/mise activate zsh)"
+# Use the full path. aqua-proxy may shadow mise in PATH and slows startup.
+eval "$(${HOME}/.local/bin/mise activate zsh)"
 
 # source *.zsh
 source ${ZDOTDIR}/plugins.zsh

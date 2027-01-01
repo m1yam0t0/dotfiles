@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Re-run only when the declared packages change.
+# Brewfile: {{ include "dot_config/homebrew/Brewfile.tmpl" | sha256sum }}
+# Brewfile.local: {{ include "dot_config/homebrew/Brewfile.local.tmpl" | sha256sum }}
+{{- $localBrewfile := joinPath .chezmoi.homeDir ".config/homebrew/Brewfile.local" }}
+{{- if stat $localBrewfile }}
+# Brewfile.local (on this machine): {{ include $localBrewfile | sha256sum }}
+{{- end }}
+# data: headless={{ .headless }} private={{ .private }} github_actions={{ .github_actions }}
+
+eval "$(/opt/homebrew/bin/brew shellenv)"
+
+brewfile="${HOME}/.config/homebrew/Brewfile"
+brew bundle install --no-upgrade --file="${brewfile}"
+{{- if not .github_actions }}
+
+# Uninstall packages that are not declared. Without Brewfile.local, this
+# machine's own packages are unknown, so keep everything.
+if [ -e "${brewfile}.local" ]; then
+	brew bundle cleanup --force --file="${brewfile}"
+else
+	echo "${brewfile}.local does not exist. Skip uninstalling undeclared Homebrew packages." >&2
+fi
+{{- end }}

@@ -6,10 +6,11 @@ if [ ! -f "${manifest}" ]; then
 	exit 0
 fi
 
-# Keep the bootstrap binaries if Home Manager did not install replacements.
+# Keep the bootstrap binaries if mise did not install replacements.
+shims="${XDG_DATA_HOME:-${HOME}/.local/share}/mise/shims"
 for tool in chezmoi gh op; do
-	if [ ! -x "${HOME}/.nix-profile/bin/${tool}" ]; then
-		echo "Home Manager's ${tool} is missing. Keep bootstrap binaries." >&2
+	if [ ! -x "${shims}/${tool}" ]; then
+		echo "mise's ${tool} is missing. Keep bootstrap binaries." >&2
 		exit 1
 	fi
 done

@@ -60,6 +60,22 @@ record_bootstrap_binary() {
 	printf '%s %s\n' "${digest%% *}" "$1" >>"${cleanup_manifest}"
 }
 
+# mise is permanent, unlike op and gh, which mise replaces later. Update it with
+# `mise self-update`; this version is only used for the first installation.
+install_mise() {
+	if [ -x "${bootstrap_bin}/mise" ]; then return; fi
+	local version=2026.12.23 checksum platform
+	case "${os}_${arch}" in
+	linux_amd64) platform=linux-x64 checksum=de056bf64d652e1c35b1454f1ac17f4eea1ca03338aa05ec25aaba031509291b ;;
+	linux_arm64) platform=linux-arm64 checksum=48eadba755372e3598eda52a8069df946ac03ff7a443d2129690948baff5d197 ;;
+	darwin_amd64) platform=macos-x64 checksum=20793c039ea14de7db75f6c54431d35f3ca742268e86133d9816e1b597459969 ;;
+	darwin_arm64) platform=macos-arm64 checksum=144b5238e8a40674f4044ee95d4587fbb35f4b551c11f7656b7cd29071803ac3 ;;
+	esac
+	curl -fsSL "https://github.com/jdx/mise/releases/download/v${version}/mise-v${version}-${platform}" -o "${workdir}/mise"
+	verify_sha256 "${workdir}/mise" "${checksum}"
+	install -m 755 "${workdir}/mise" "${bootstrap_bin}/mise"
+}
+
 install_op() {
 	if command -v op >/dev/null 2>&1; then return; fi
 	local version=2.41.1 checksum archive
@@ -136,12 +152,13 @@ main() (
 	mkdir -p "${bootstrap_bin}" "$(dirname "${cleanup_manifest}")"
 	wrapper_source="${bootstrap_script_dir}/bootstrap-op.sh"
 	install -m 755 "${wrapper_source}" "$(dirname "${cleanup_manifest}")/op"
-	export PATH="${HOME}/.nix-profile/bin:${bootstrap_bin}:${PATH}"
+	mise_shims="${XDG_DATA_HOME:-${HOME}/.local/share}/mise/shims"
+	export PATH="${mise_shims}:${bootstrap_bin}:${PATH}"
 	# chezmoi 2.74.1+ runs the apply stage of `init --apply` as the `apply` command.
 	# The executable recorded in the config is stale after bootstrap, so only trust
-	# `apply` while Home Manager's chezmoi is not installed yet.
+	# `apply` while mise's chezmoi is not installed yet.
 	chezmoi_is_bootstrap=false
-	if [ "${CHEZMOI_COMMAND:-}" = init ] || { [ "${CHEZMOI_COMMAND:-}" = apply ] && [ ! -x "${HOME}/.nix-profile/bin/chezmoi" ]; }; then
+	if [ "${CHEZMOI_COMMAND:-}" = init ] || { [ "${CHEZMOI_COMMAND:-}" = apply ] && [ ! -x "${mise_shims}/chezmoi" ]; }; then
 		chezmoi_is_bootstrap=true
 	fi
 	if [ "${chezmoi_is_bootstrap}" = true ] && [ "${DOTFILES_CHEZMOI_EXECUTABLE:-}" = "${bootstrap_bin}/chezmoi" ] && [ -f "${bootstrap_bin}/chezmoi" ]; then
@@ -149,6 +166,7 @@ main() (
 	fi
 	workdir="$(mktemp -d)"
 	trap 'rm -rf "${workdir}"' EXIT
+	install_mise
 	install_op
 	install_gh
 	if [ "${mode}" = --download-only ]; then

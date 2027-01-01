@@ -24,14 +24,15 @@ cat >"${fixture_source}/scripts/bootstrap-cli.sh" <<'EOF'
 set -euo pipefail
 # shellcheck source=scripts/bootstrap-cli.sh
 source "${BOOTSTRAP_TEST_LIBRARY}"
+install_mise() { :; }
 install_op() {
-	if [ -x "${HOME}/.nix-profile/bin/op" ]; then return; fi
+	if [ -x "${HOME}/.local/share/mise/shims/op" ]; then return; fi
 	cp "${BOOTSTRAP_TEST_TOOLS}/op" "${bootstrap_bin}/op"
 	chmod +x "${bootstrap_bin}/op"
 	record_bootstrap_binary op
 }
 install_gh() {
-	if [ -x "${HOME}/.nix-profile/bin/gh" ]; then return; fi
+	if [ -x "${HOME}/.local/share/mise/shims/gh" ]; then return; fi
 	cp "${BOOTSTRAP_TEST_TOOLS}/gh" "${bootstrap_bin}/gh"
 	chmod +x "${bootstrap_bin}/gh"
 	record_bootstrap_binary gh
@@ -74,14 +75,14 @@ test ! -e "${HOME}/account-registered"
 test ! -e "${HOME}/github-authenticated"
 echo before >>"${BOOTSTRAP_TEST_LOG}"
 EOF
-cat >"${fixture_home_source}/.chezmoiscripts/run_after_apply-nix-home-manager.sh" <<'EOF'
+cat >"${fixture_home_source}/.chezmoiscripts/run_after_install-mise-tools.sh" <<'EOF'
 #!/bin/sh
 set -eu
-if [ -x "${HOME}/.nix-profile/bin/chezmoi" ]; then exit 0; fi
-mkdir -p "${HOME}/.nix-profile/bin"
+if [ -x "${HOME}/.local/share/mise/shims/chezmoi" ]; then exit 0; fi
+mkdir -p "${HOME}/.local/share/mise/shims"
 for tool in chezmoi op gh; do
-	cp "${HOME}/.local/bin/${tool}" "${HOME}/.nix-profile/bin/${tool}"
-	chmod +x "${HOME}/.nix-profile/bin/${tool}"
+	cp "${HOME}/.local/bin/${tool}" "${HOME}/.local/share/mise/shims/${tool}"
+	chmod +x "${HOME}/.local/share/mise/shims/${tool}"
 done
 EOF
 cat >"${fixture_home_source}/.chezmoiscripts/run_after_update-packages.sh" <<'EOF'
@@ -91,7 +92,7 @@ echo update >>"${BOOTSTRAP_TEST_LOG}"
 EOF
 
 run_chezmoi() {
-	env -u OP_SESSION -u OP_SERVICE_ACCOUNT_TOKEN \
+	env -u XDG_DATA_HOME -u OP_SESSION -u OP_SERVICE_ACCOUNT_TOKEN \
 		-u OP_CONNECT_HOST -u OP_CONNECT_TOKEN -u GH_TOKEN -u GITHUB_TOKEN \
 		HOME="${fixture_home}" XDG_CONFIG_HOME="${fixture_home}/.config" \
 		GITHUB_ACTION=bootstrap-test GITHUB_ACTIONS=true \
@@ -108,7 +109,7 @@ test ! -e "${fixture_home}/home"
 test ! -e "${fixture_home}/README.md"
 for tool in chezmoi op gh; do
 	test ! -e "${fixture_home}/.local/bin/${tool}"
-	test -x "${fixture_home}/.nix-profile/bin/${tool}"
+	test -x "${fixture_home}/.local/share/mise/shims/${tool}"
 done
 test ! -e "${fixture_home}/.local/state/dotfiles/bootstrap/cleanup"
 test -x "${fixture_home}/.local/state/dotfiles/bootstrap/op"
@@ -118,30 +119,30 @@ calls="$(cat "${test_dir}/calls")"
 [[ "${calls}" != *'gh auth'* ]]
 
 # The generated configuration must still work after the binaries are removed.
-run_chezmoi "${fixture_home}/.nix-profile/bin/chezmoi" apply
-test "$(run_chezmoi "${fixture_home}/.nix-profile/bin/chezmoi" managed --include files)" = .ci
+run_chezmoi "${fixture_home}/.local/share/mise/shims/chezmoi" apply
+test "$(run_chezmoi "${fixture_home}/.local/share/mise/shims/chezmoi" managed --include files)" = .ci
 for tool in chezmoi op gh; do
 	test ! -e "${fixture_home}/.local/bin/${tool}"
 done
 
 # A later apply must not claim an unrelated new ~/.local/bin/chezmoi.
 printf unrelated >"${fixture_home}/.local/bin/chezmoi"
-run_chezmoi "${fixture_home}/.nix-profile/bin/chezmoi" apply
+run_chezmoi "${fixture_home}/.local/share/mise/shims/chezmoi" apply
 test "$(cat "${fixture_home}/.local/bin/chezmoi")" = unrelated
 
 # Preserve a file replaced by the user after bootstrap.
 manifest="${fixture_home}/.local/state/dotfiles/bootstrap/cleanup"
 printf changed >"${fixture_home}/.local/bin/op"
 printf 'different-checksum op\n' >"${manifest}"
-env HOME="${fixture_home}" XDG_STATE_HOME="${fixture_home}/.local/state" \
+env -u XDG_DATA_HOME HOME="${fixture_home}" XDG_STATE_HOME="${fixture_home}/.local/state" \
 	bash "${source_dir}/home/.chezmoiscripts/run_after_zz_cleanup-bootstrap.sh"
 test "$(cat "${fixture_home}/.local/bin/op")" = changed
 
-# An incomplete Home Manager activation must leave bootstrap files intact.
-rm "${fixture_home}/.nix-profile/bin/gh"
+# An incomplete mise installation must leave bootstrap files intact.
+rm "${fixture_home}/.local/share/mise/shims/gh"
 printf 'different-checksum op\n' >"${manifest}"
 status=0
-env HOME="${fixture_home}" XDG_STATE_HOME="${fixture_home}/.local/state" \
+env -u XDG_DATA_HOME HOME="${fixture_home}" XDG_STATE_HOME="${fixture_home}/.local/state" \
 	bash "${source_dir}/home/.chezmoiscripts/run_after_zz_cleanup-bootstrap.sh" || status=$?
 test "${status}" = 1
 test -f "${fixture_home}/.local/bin/op"

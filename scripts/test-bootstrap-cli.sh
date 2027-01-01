@@ -10,6 +10,7 @@ export HOME="${test_dir}/home"
 export XDG_STATE_HOME="${test_dir}/state"
 export BOOTSTRAP_TEST_LOG="${test_dir}/calls"
 
+install_mise() { echo download-mise >>"${BOOTSTRAP_TEST_LOG}"; }
 install_op() { echo download-op >>"${BOOTSTRAP_TEST_LOG}"; }
 install_gh() { echo download-gh >>"${BOOTSTRAP_TEST_LOG}"; }
 op() {
@@ -39,25 +40,25 @@ gh() {
 
 main --setup-private
 test "$(cat "${BOOTSTRAP_TEST_LOG}")" = \
-	$'download-op\ndownload-gh\nop account list --format=json\nop account add\ngh auth status --hostname github.com --active\ngh auth login --hostname github.com --git-protocol https --web'
+	$'download-mise\ndownload-op\ndownload-gh\nop account list --format=json\nop account add\ngh auth status --hostname github.com --active\ngh auth login --hostname github.com --git-protocol https --web'
 
 export BOOTSTRAP_TEST_AUTHENTICATED=1
 : >"${BOOTSTRAP_TEST_LOG}"
 main --setup-private
 test "$(cat "${BOOTSTRAP_TEST_LOG}")" = \
-	$'download-op\ndownload-gh\nop account list --format=json\ngh auth status --hostname github.com --active'
+	$'download-mise\ndownload-op\ndownload-gh\nop account list --format=json\ngh auth status --hostname github.com --active'
 : >"${BOOTSTRAP_TEST_LOG}"
 main --setup
 test "$(cat "${BOOTSTRAP_TEST_LOG}")" = \
-	$'download-op\ndownload-gh\ngh auth status --hostname github.com --active'
+	$'download-mise\ndownload-op\ndownload-gh\ngh auth status --hostname github.com --active'
 unset BOOTSTRAP_TEST_AUTHENTICATED
 
 : >"${BOOTSTRAP_TEST_LOG}"
 main --download-only
 test "$(cat "${BOOTSTRAP_TEST_LOG}")" = \
-	$'download-op\ndownload-gh\nop --version\ngh --version'
+	$'download-mise\ndownload-op\ndownload-gh\nop --version\ngh --version'
 
-export -f detect_platform install_op install_gh authenticate op gh main
+export -f detect_platform install_mise install_op install_gh authenticate op gh main
 # Exported functions lose their source filename. Pass the captured path even
 # when the child shell starts outside the repository.
 export bootstrap_script_dir

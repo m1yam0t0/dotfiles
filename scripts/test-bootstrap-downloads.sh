@@ -18,7 +18,12 @@ command() {
 	builtin command "$@"
 }
 main --download-only
-for tool in op gh; do
+for tool in mise op gh; do
 	"${HOME}/.local/bin/${tool}" --version
 done
 test -f "${XDG_STATE_HOME}/dotfiles/bootstrap/cleanup"
+# mise is permanent, so the cleanup must not remove it.
+if grep -q ' mise$' "${XDG_STATE_HOME}/dotfiles/bootstrap/cleanup"; then
+	echo 'mise is recorded as a temporary binary.' >&2
+	exit 1
+fi
