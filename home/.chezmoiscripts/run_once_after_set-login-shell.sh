@@ -2,7 +2,7 @@
 set -euo pipefail
 
 # Use zsh installed by the OS package manager as the login shell.
-# This runs after macos/apply-nix-darwin.sh, which installs zsh with Homebrew.
+# This runs after macos/install-homebrew-packages.sh, which installs zsh with Homebrew.
 case "$(uname -s)" in
 Darwin) SHELL_PATH="/opt/homebrew/bin/zsh" ;;
 *) SHELL_PATH="/usr/bin/zsh" ;;

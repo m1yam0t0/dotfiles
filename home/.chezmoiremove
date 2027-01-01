@@ -11,6 +11,21 @@
 .ssh/id_ed25519_sk
 .ssh/id_ed25519_sk.pub
 .config/dircolors
-.local/share/zsh/plugins/powerlevel10k
-.local/share/zsh/plugins/zsh-syntax-highlighting
-.local/share/zsh/plugins/zsh-autosuggestions
+{{- /* Files left over from the former Nix setup. */}}
+.config/nix/nix.conf
+{{- if .private }}
+.config/home-manager
+.config/nix-darwin
+{{- else }}
+{{- /* Keep local.nix: it may list packages that are declared nowhere else. */}}
+.config/home-manager/flake.*
+.config/home-manager/home.nix
+.config/home-manager/packages/common.nix
+.config/home-manager/packages/darwin.nix
+.config/home-manager/packages/gh.nix
+.config/home-manager/packages/zsh.nix
+.config/nix-darwin/configuration.nix
+.config/nix-darwin/flake.*
+.config/nix-darwin/homebrew.nix
+.config/nix-darwin/preferences.nix
+{{- end }}

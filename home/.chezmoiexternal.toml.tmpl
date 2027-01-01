@@ -5,6 +5,27 @@
     clone.args = ["--filter", "blob:none", "--branch", "stable"]
     pull.args = ["origin", "main"]
 
+[".local/share/zsh/plugins/powerlevel10k"]
+    type = "archive"
+    url = "https://github.com/romkatv/powerlevel10k/archive/refs/tags/v1.21.0.tar.gz"
+    stripComponents = 1
+
+[".local/share/zsh/plugins/zsh-syntax-highlighting"]
+    type = "archive"
+    url = "https://github.com/zsh-users/zsh-syntax-highlighting/archive/refs/tags/0.8.0.tar.gz"
+    stripComponents = 1
+
+[".local/share/zsh/plugins/zsh-autosuggestions"]
+    type = "archive"
+    url = "https://github.com/zsh-users/zsh-autosuggestions/archive/refs/tags/v0.7.1.tar.gz"
+    stripComponents = 1
+
+# zsh-bench has no releases.
+[".local/share/zsh-bench"]
+    type = "archive"
+    url = "https://github.com/romkatv/zsh-bench/archive/28b1b1bc888159f0a2cf50f9d29381758341aba1.tar.gz"
+    stripComponents = 1
+
 {{ if .wsl -}}
 [".local/bin/wsl2-ssh-agent"]
     type = "file"

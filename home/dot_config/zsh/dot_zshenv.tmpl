@@ -16,7 +16,7 @@ export AQUA_ROOT_DIR="${XDG_DATA_HOME}/aquaproj-aqua"
 if [ -n "${ZSH_VERSION:-}" ]; then
 	typeset -U path PATH
 fi
-export PATH="${HOME}/.local/bin:${AQUA_ROOT_DIR}/bin:${KREW_ROOT}/bin:${PATH}"
+export PATH="${HOME}/.local/bin:${XDG_DATA_HOME}/mise/shims:${AQUA_ROOT_DIR}/bin:${KREW_ROOT}/bin:${PATH}"
 
 # EDITOR
 export EDITOR=nvim

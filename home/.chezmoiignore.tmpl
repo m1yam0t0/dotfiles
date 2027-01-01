@@ -1,13 +1,13 @@
 {{ if and (ne .chezmoi.os "darwin") (ne .osbase "debian") }}
-.chezmoiscripts/install-nix.sh
-.chezmoiscripts/apply-nix-home-manager.sh
+.chezmoiscripts/install-mise-tools.sh
 .chezmoiscripts/zz_cleanup-bootstrap.sh
 {{ end }}
 
 {{ if ne .chezmoi.os "darwin" }}
 .chezmoiscripts/macos/**
 .config/karabiner/**
-.config/nix-darwin/**
+.config/homebrew/**
+.config/mise/conf.d/macos.toml
 {{ end }}
 
 {{ if ne .osbase "debian" }}
@@ -17,7 +17,6 @@
 
 {{ if ne .chezmoi.os "windows" }}
 .chezmoiscripts/windows/**
-.config/gh/**
 .config/komorebi/**
 .config/whkdrc
 .config/yasb/**
@@ -27,14 +26,14 @@ Documents/**
 {{ else }}
 .chezmoiscripts/*.sh
 .config/bat/**
-.config/home-manager/**
-.config/mise/**
-.config/nix/**
+.config/mise/config.toml
+.config/mise/conf.d/private.toml
 .config/nvim/**
 .config/sops/**
 .config/zsh/**
 .krew/**
 .local/share/tig/**
+.local/bin/zsh-bench
 .local/share/zsh/**
 .tool-versions
 .zshenv
@@ -59,15 +58,14 @@ Documents/**
 .chezmoiscripts/update-packages.sh
 {{ end }}
 
-{{ if .private }}
-.chezmoiscripts/ensure-local-nix.sh
-{{ end }}
-
 {{ if not .private }}
 .gitconfig.local
-.config/home-manager/packages/local.nix
-.config/nix-darwin/local.nix
-.config/mise/**
+.config/homebrew/Brewfile.local
+.config/mise/config.toml
+{{- /* CI installs these tools too, to test version updates. */}}
+{{- if not .github_actions }}
+.config/mise/conf.d/private.toml
+{{- end }}
 .config/sops/**
 .ssh/**
 {{ end }}

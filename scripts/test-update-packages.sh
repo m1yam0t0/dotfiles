@@ -9,19 +9,20 @@ script="${source_dir}/home/.chezmoiscripts/run_after_update-packages.sh"
 export HOME="${test_dir}/home"
 export XDG_CONFIG_HOME="${HOME}/.config"
 export UPDATE_TEST_LOG="${test_dir}/calls"
-profile_bin="${HOME}/.nix-profile/bin"
-mkdir -p "${profile_bin}" "${HOME}/.nix-profile/etc/profile.d" \
-	"${HOME}/.krew" "${HOME}/.local/bin" "${HOME}/.config/gh" "${test_dir}/empty-path"
-ln -s "${bash_command}" "${profile_bin}/bash"
-printf 'export UPDATE_TEST_NIX_LOADED=1\n' \
-	>"${HOME}/.nix-profile/etc/profile.d/nix.sh"
-: >"${HOME}/.zshenv"
+export XDG_DATA_HOME="${HOME}/.local/share"
+shims="${XDG_DATA_HOME}/mise/shims"
+extensions_dir="${XDG_DATA_HOME}/gh/extensions"
+mkdir -p "${shims}" "${XDG_DATA_HOME}/gh" "${test_dir}/nix-store" \
+	"${HOME}/.krew" "${HOME}/.local/bin" "${HOME}/.config/gh"
+# shellcheck disable=SC2016
+printf 'export PATH="%s:${PATH}"\n' "${shims}" >"${HOME}/.zshenv"
+# The list has no newline at the end of the file.
+printf 'owner/gh-one\nowner/gh-two' >"${XDG_CONFIG_HOME}/gh/extension-list"
 printf 'ctx\n' >"${HOME}/.krew/plugins.txt"
 
 printf '#!%s\n' "${bash_command}" >"${test_dir}/mock-command"
 cat >>"${test_dir}/mock-command" <<'EOF'
 set -euo pipefail
-test "${UPDATE_TEST_NIX_LOADED}" = 1
 name="${0##*/}"
 printf '%s %s\n' "${name}" "$*" >>"${UPDATE_TEST_LOG}"
 if [ "${name}" = gh ] && [ "$1 $2" = 'auth status' ]; then
@@ -30,28 +31,35 @@ if [ "${name}" = gh ] && [ "$1 $2" = 'auth status' ]; then
 	fi
 fi
 EOF
-for name in gh krew nvim; do
-	cp "${test_dir}/mock-command" "${profile_bin}/${name}"
-	chmod +x "${profile_bin}/${name}"
+for name in gh kubectl-krew nvim; do
+	cp "${test_dir}/mock-command" "${shims}/${name}"
+	chmod +x "${shims}/${name}"
 done
 
-# Only Home Manager's profile contains the tools; the parent PATH is empty.
-PATH="${test_dir}/empty-path" "${bash_command}" "${script}"
+# Home Manager left a link to the read-only Nix store.
+ln -s "${test_dir}/nix-store" "${extensions_dir}"
+
+# Only the mise shims contain the tools; the parent PATH has system commands only.
+PATH=/usr/bin:/bin "${bash_command}" "${script}"
 test "$(cat "${UPDATE_TEST_LOG}")" = \
-	$'gh auth status --hostname github.com --active\nkrew install\nkrew upgrade\nnvim --headless +Lazy! sync +qa'
+	$'gh auth status --hostname github.com --active\ngh extension install --force owner/gh-one\ngh extension install --force owner/gh-two\nkubectl-krew install\nkubectl-krew upgrade\nnvim --headless +Lazy! sync +qa'
+
+# The link to the Nix store must be gone, but not its contents.
+test ! -L "${extensions_dir}"
+test -d "${test_dir}/nix-store"
 
 # Non-private machines do not install krew.
-rm "${profile_bin}/krew"
+rm "${shims}/kubectl-krew"
 : >"${UPDATE_TEST_LOG}"
-PATH="${test_dir}/empty-path" "${bash_command}" "${script}"
+PATH=/usr/bin:/bin "${bash_command}" "${script}"
 test "$(cat "${UPDATE_TEST_LOG}")" = \
-	$'gh auth status --hostname github.com --active\nnvim --headless +Lazy! sync +qa'
+	$'gh auth status --hostname github.com --active\ngh extension install --force owner/gh-one\ngh extension install --force owner/gh-two\nnvim --headless +Lazy! sync +qa'
 
 # Authentication is completed by the source-state hook before plugin updates.
 export UPDATE_TEST_NEEDS_LOGIN=1
 : >"${UPDATE_TEST_LOG}"
 status=0
-PATH="${test_dir}/empty-path" "${bash_command}" "${script}" || status=$?
+PATH=/usr/bin:/bin "${bash_command}" "${script}" || status=$?
 test "${status}" = 1
 test "$(cat "${UPDATE_TEST_LOG}")" = 'gh auth status --hostname github.com --active'
 unset UPDATE_TEST_NEEDS_LOGIN

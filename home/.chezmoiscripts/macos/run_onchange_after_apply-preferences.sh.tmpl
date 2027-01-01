@@ -1,0 +1,48 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Re-run only when the preferences change, since the energy settings need sudo.
+# macos.toml: {{ include "dot_config/mise/conf.d/macos.toml" | sha256sum }}
+
+"${HOME}/.local/bin/mise" --cd "${HOME}" bootstrap macos defaults apply --yes
+{{- if not .github_actions }}
+
+###############################################################################
+# Energy saving
+###############################################################################
+
+# Disable hibernatemode
+sudo pmset -a \
+	standby 0 \
+	hibernatemode 0 \
+	highstandbythreshold 0 \
+	standbydelaylow 86400 \
+	standbydelayhigh 86400
+
+# Disable to write sleepimage
+if [ -e /private/var/vm/sleepimage ]; then
+	sudo chflags nouchg /private/var/vm/sleepimage
+fi
+sudo rm -f /private/var/vm/sleepimage
+sudo touch /private/var/vm/sleepimage
+sudo chflags -f uchg /private/var/vm/sleepimage
+
+# Disable disksleep
+sudo pmset -a disksleep 0
+
+# On battery
+sudo pmset -b \
+	sleep 10 \
+	displaysleep 10 \
+	powernap 0
+
+# While charging
+sudo pmset -c \
+	sleep 0 \
+	displaysleep 0 \
+	powernap 1 \
+	womp 1
+{{- end }}
+
+# Restart affected applications.
+killall -qu "$(id -un)" Dock Finder SystemUIServer || true

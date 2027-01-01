@@ -1,0 +1,77 @@
+# macOS preferences, applied by .chezmoiscripts/macos/apply-preferences.sh.
+# Deleting a key here does not reset it. Use `defaults delete` for that.
+# The Dock's persistent-apps is intentionally unmanaged to keep apps pinned by hand.
+
+[bootstrap.settings.macos.defaults.NSGlobalDomain]
+NSTableViewDefaultSizeMode = 1
+AppleShowScrollBars = "Always"
+# Set a blazingly fast keyboard repeat rate
+KeyRepeat = 2
+InitialKeyRepeat = 13
+# Enable full keyboard access for all controls (e.g. enable Tab in modal dialogs)
+AppleKeyboardUIMode = 3
+# enable tap to click
+"com.apple.mouse.tapBehavior" = 1
+# three finger
+AppleEnableSwipeNavigateWithScrolls = false
+# cursor speed
+"com.apple.trackpad.scaling" = 5.0
+# show all file extension
+AppleShowAllExtensions = true
+
+[bootstrap.settings.macos.defaults."com.apple.dock"]
+autohide = true
+autohide-delay = 0.0
+mineffect = "scale"
+mru-spaces = false
+show-recents = false
+tilesize = 55
+
+# Built-in trackpad
+[bootstrap.settings.macos.defaults."com.apple.AppleMultitouchTrackpad"]
+Clicking = true
+Dragging = true
+TrackpadThreeFingerHorizSwipeGesture = 1
+
+# Bluetooth trackpad
+[bootstrap.settings.macos.defaults."com.apple.driver.AppleBluetoothMultitouch.trackpad"]
+Clicking = true
+Dragging = true
+TrackpadThreeFingerHorizSwipeGesture = 1
+
+[bootstrap.settings.macos.defaults."com.apple.finder"]
+# show hidden files
+AppleShowAllFiles = true
+
+# show date and day of week in 24-hour format
+[bootstrap.settings.macos.defaults."com.apple.menuextra.clock"]
+Show24Hour = true
+ShowDate = 0
+ShowDayOfWeek = true
+
+[bootstrap.settings.macos.defaults."com.apple.screensaver"]
+idleTime = 0
+
+[bootstrap.settings.macos.defaults."com.apple.systemuiserver"]
+"NSStatusItem Visible com.apple.menuextra.clock" = true
+
+[bootstrap.settings.macos.defaults."com.apple.menuextra.battery"]
+ShowPercent = "YES"
+
+# disable to create .DS_Store files
+[bootstrap.settings.macos.defaults."com.apple.desktopservices"]
+DSDontWriteNetworkStores = true
+
+# show battery percentage
+[[bootstrap.settings.macos.defaults_entries]]
+domain = "com.apple.controlcenter"
+key = "BatteryShowPercentage"
+host = "current"
+value = true
+
+# enable tap to click for the login screen
+[[bootstrap.settings.macos.defaults_entries]]
+domain = "NSGlobalDomain"
+key = "com.apple.mouse.tapBehavior"
+host = "current"
+value = 1

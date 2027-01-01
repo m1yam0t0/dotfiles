@@ -1,0 +1,9 @@
+# Homebrew packages for private machines. Loaded by Brewfile.
+{{- if not .headless }}
+brew "mas"
+
+cask "vivaldi"
+cask "synology-drive"
+
+mas "LINE", id: 539883307
+{{- end }}

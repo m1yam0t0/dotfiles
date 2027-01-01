@@ -51,3 +51,9 @@
     command = {{ joinPath (env "XDG_STATE_HOME" | default (joinPath .chezmoi.homeDir ".local/state")) "dotfiles/bootstrap/op" | quote }}
 {{ end }}
 {{ end }}
+
+{{ if and (eq .chezmoi.os "windows") $private }}
+# chezmoi cannot see PATH changes made by winget while it is running.
+[onepassword]
+    command = {{ joinPath (env "LOCALAPPDATA") "Microsoft/WinGet/Packages/AgileBits.1Password.CLI_Microsoft.Winget.Source_8wekyb3d8bbwe/op.exe" | quote }}
+{{ end }}
